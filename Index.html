@@ -1,0 +1,1031 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light" data-font="medium">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MUSAFA Mobile</title>
+  <link id="pwa-manifest" rel="manifest" href="">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <!-- Library QR Code & PDF Generator -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+  <style>
+    :root {
+      --bg-main: #f1f5f9;
+      --bg-card: #ffffff;
+      --bg-sidebar: #0f172a;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-inverse: #ffffff;
+      --border-color: #e2e8f0;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --danger: #dc2626;
+      --warning: #d97706;
+      --success: #059669;
+      --input-bg: #f8fafc;
+      --shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+      --base-font: 15px;
+    }
+
+    [data-theme="dark"] {
+      --bg-main: #090d16;
+      --bg-card: #131b2e;
+      --bg-sidebar: #060911;
+      --text-primary: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --text-inverse: #ffffff;
+      --border-color: #26334d;
+      --accent: #3b82f6;
+      --accent-hover: #60a5fa;
+      --input-bg: #1e293b;
+      --shadow: 0 4px 24px rgba(0, 0, 0, 0.45);
+    }
+
+    [data-font="small"] { --base-font: 13px; }
+    [data-font="medium"] { --base-font: 15px; }
+    [data-font="large"] { --base-font: 18px; }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-main);
+      color: var(--text-primary);
+      font-size: var(--base-font);
+      transition: background-color 0.25s, color 0.25s;
+      min-height: 100vh;
+    }
+
+    /* LOGIN SCREEN */
+    #login-screen {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 20px;
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+    }
+
+    .login-card {
+      background: var(--bg-card);
+      color: var(--text-primary);
+      padding: 40px 32px;
+      border-radius: 20px;
+      width: 100%;
+      max-width: 420px;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.4);
+      border: 1px solid var(--border-color);
+    }
+
+    .login-logo {
+      width: 90px;
+      height: 90px;
+      object-fit: contain;
+      border-radius: 16px;
+      margin-bottom: 16px;
+      background: #fff;
+      padding: 6px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+
+    .password-wrapper {
+      position: relative;
+      margin: 20px 0;
+    }
+
+    .password-wrapper input {
+      width: 100%;
+      padding: 14px 44px 14px 16px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border-color);
+      background: var(--input-bg);
+      color: var(--text-primary);
+      font-size: 1rem;
+      outline: none;
+    }
+
+    .password-wrapper input:focus {
+      border-color: var(--accent);
+    }
+
+    .toggle-eye {
+      position: absolute;
+      right: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      color: var(--text-secondary);
+      cursor: pointer;
+      font-size: 1.1rem;
+    }
+
+    /* BUTTONS */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 20px;
+      border-radius: 12px;
+      border: none;
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-primary { background: var(--accent); color: #fff; width: 100%; }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-outline {
+      background: transparent;
+      border: 1.5px solid var(--border-color);
+      color: var(--text-primary);
+      width: 100%;
+      margin-top: 10px;
+    }
+    .btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+    .btn-sm { padding: 6px 12px; font-size: 0.82rem; border-radius: 8px; width: auto; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-warning { background: var(--warning); color: #fff; }
+
+    /* APP LAYOUT (RESPONSIVE DESKTOP & MOBILE) */
+    #app-container {
+      display: none;
+      min-height: 100vh;
+    }
+
+    .topbar {
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border-color);
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: var(--shadow);
+    }
+
+    .brand-box {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-box img {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      object-fit: contain;
+      background: #fff;
+      padding: 2px;
+    }
+
+    .brand-title h1 {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--text-primary);
+      line-height: 1.2;
+    }
+
+    .brand-title span {
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      font-weight: 500;
+      display: block;
+    }
+
+    .nav-bar {
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border-color);
+      padding: 8px 24px;
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      white-space: nowrap;
+    }
+
+    .nav-item {
+      padding: 10px 16px;
+      border-radius: 10px;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.9rem;
+    }
+
+    .nav-item.active {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .main-content {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+
+    /* CARDS & GRIDS */
+    .welcome-banner {
+      background: linear-gradient(120deg, #1e3a8a, #2563eb);
+      color: #ffffff;
+      padding: 24px;
+      border-radius: 18px;
+      margin-bottom: 24px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      box-shadow: 0 10px 25px rgba(37, 99, 235, 0.25);
+    }
+
+    .live-clock-box {
+      background: rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(8px);
+      padding: 12px 18px;
+      border-radius: 14px;
+      text-align: right;
+      border: 1px solid rgba(255,255,255,0.2);
+    }
+
+    .live-clock-box .time {
+      font-size: 1.5rem;
+      font-weight: 800;
+      letter-spacing: 1px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 20px;
+      margin-bottom: 24px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 20px;
+      margin-bottom: 24px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .card-header h3 {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* COUNTDOWN BOX */
+    .countdown-card {
+      background: var(--bg-card);
+      border-left: 5px solid var(--accent);
+    }
+
+    .countdown-timer {
+      display: flex;
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .cd-unit {
+      background: var(--input-bg);
+      border: 1px solid var(--border-color);
+      padding: 10px 14px;
+      border-radius: 12px;
+      text-align: center;
+      min-width: 68px;
+    }
+
+    .cd-unit span {
+      display: block;
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    .cd-unit small {
+      font-size: 0.72rem;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+    }
+
+    /* CALENDAR */
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      text-align: center;
+    }
+
+    .cal-day-name {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      padding: 6px 0;
+    }
+
+    .cal-cell {
+      padding: 10px 4px;
+      border-radius: 10px;
+      cursor: pointer;
+      border: 1px solid transparent;
+      font-weight: 600;
+      font-size: 0.88rem;
+      position: relative;
+      color: var(--text-primary);
+    }
+
+    .cal-cell:hover { background: var(--input-bg); border-color: var(--border-color); }
+    .cal-cell.today { border-color: var(--accent); font-weight: 800; }
+    .cal-cell.selected { background: var(--accent); color: #fff; }
+    .cal-cell.blocked-fullday {
+      background: rgba(220, 38, 38, 0.16);
+      border: 1px dashed var(--danger);
+      color: var(--text-primary);
+    }
+    .cal-dot {
+      width: 6px;
+      height: 6px;
+      background: var(--warning);
+      border-radius: 50%;
+      margin: 3px auto 0;
+    }
+
+    /* BADGES & LISTS */
+    .badge {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+    .badge-dinas { background: #fee2e2; color: #991b1b; }
+    .badge-khusus { background: #fef3c7; color: #92400e; }
+    .badge-umum { background: #e0f2fe; color: #075985; }
+    .badge-selesai { background: #dcfce7; color: #166534; }
+    .badge-tugas { background: #dc2626; color: #ffffff; animation: pulse 1.5s infinite; }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.65; }
+    }
+
+    .list-item {
+      padding: 14px;
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      margin-bottom: 10px;
+      background: var(--input-bg);
+      color: var(--text-primary);
+    }
+
+    /* FORMS */
+    .form-group { margin-bottom: 14px; }
+    .form-group label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 6px;
+      font-size: 0.88rem;
+      color: var(--text-primary);
+    }
+    .form-control {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border-color);
+      background: var(--input-bg);
+      color: var(--text-primary);
+      font-size: 0.95rem;
+    }
+    .form-control:focus { outline: none; border-color: var(--accent); }
+
+    /* PROGRESS BAR */
+    .progress-track {
+      width: 100%;
+      height: 14px;
+      background: var(--input-bg);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border-color);
+      margin: 10px 0;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #2563eb, #10b981);
+      transition: width 0.4s ease;
+    }
+
+    /* MODAL */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.65);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 999;
+      padding: 16px;
+    }
+    .modal-box {
+      background: var(--bg-card);
+      color: var(--text-primary);
+      border-radius: 18px;
+      padding: 24px;
+      width: 100%;
+      max-width: 480px;
+      border: 1px solid var(--border-color);
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .tab-section { display: none; }
+    .tab-section.active { display: block; }
+
+    /* PDF HIDDEN TEMPLATE */
+    #pdf-render-area {
+      background: #ffffff;
+      color: #000000;
+      padding: 40px;
+      font-family: 'Times New Roman', serif;
+      line-height: 1.6;
+    }
+
+    @media (max-width: 768px) {
+      .topbar { padding: 10px 14px; }
+      .main-content { padding: 14px; }
+      .live-clock-box { width: 100%; text-align: left; }
+      .cd-unit { min-width: 56px; padding: 8px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 1. HALAMAN LOGIN -->
+  <div id="login-screen">
+    <div class="login-card">
+      <img src="<?= logoUrl ?>" alt="Logo MUSAFA" class="login-logo">
+      <h2 style="font-weight: 800; letter-spacing: 0.5px;">SILAHKAN LOGIN</h2>
+      <p style="color: var(--text-secondary); font-size: 0.85rem; margin-top: 4px;">MUSAFA Mobile — Sistem Managemen Agenda & Tugas</p>
+
+      <div class="password-wrapper">
+        <input type="password" id="login-username" placeholder="Masukkan Username Akses...">
+        <button type="button" class="toggle-eye" onclick="toggleLoginEye()" title="Lihat/Sembunyikan">
+          <i id="eye-icon" class="fa-solid fa-eye"></i>
+        </button>
+      </div>
+
+      <button class="btn btn-primary" onclick="handleAdminLogin()">
+        <i class="fa-solid fa-right-to-bracket"></i> Masuk Sebagai Admin
+      </button>
+      <button class="btn btn-outline" onclick="handleGuestLogin()">
+        <i class="fa-solid fa-user-clock"></i> Mode Tamu (Hanya Dashboard)
+      </button>
+    </div>
+  </div>
+
+  <!-- APLIKASI UTAMA -->
+  <div id="app-container">
+    <!-- TOPBAR -->
+    <header class="topbar">
+      <div class="brand-box">
+        <img src="<?= logoUrl ?>" alt="Logo">
+        <div class="brand-title">
+          <h1>MUSAFA Mobile</h1>
+          <span>Sistem Managemen Agenda dan Tugas</span>
+        </div>
+      </div>
+
+      <div style="display: flex; align-items: center; gap: 10px;">
+        <button id="btn-install-pwa" class="btn btn-sm btn-success" style="display: none;" onclick="installPWA()">
+          <i class="fa-solid fa-download"></i> Download PWA
+        </button>
+        <button class="btn btn-sm btn-outline" style="margin-top:0;" onclick="openModal('modal-tte')">
+          <i class="fa-solid fa-qrcode"></i> TTE
+        </button>
+        <button class="btn btn-sm btn-outline" style="margin-top:0;" onclick="openModal('modal-setting')">
+          <i class="fa-solid fa-gear"></i> Setting
+        </button>
+      </div>
+    </header>
+
+    <!-- NAVIGASI -->
+    <nav class="nav-bar" id="main-nav">
+      <button class="nav-item active" onclick="switchTab('tab-dashboard', this)">
+        <i class="fa-solid fa-gauge-high"></i> Dashboard
+      </button>
+      <button class="nav-item admin-only" onclick="switchTab('tab-agenda', this)">
+        <i class="fa-solid fa-calendar-plus"></i> Input Agenda
+      </button>
+      <button class="nav-item admin-only" onclick="switchTab('tab-pelajaran', this)">
+        <i class="fa-solid fa-book"></i> Jadwal Pelajaran
+      </button>
+      <button class="nav-item admin-only" onclick="switchTab('tab-ujian', this)">
+        <i class="fa-solid fa-file-pen"></i> Jadwal Ujian
+      </button>
+      <button class="nav-item admin-only" onclick="switchTab('tab-tugas', this)">
+        <i class="fa-solid fa-list-check"></i> Input Tugas
+      </button>
+      <button class="nav-item admin-only" onclick="switchTab('tab-notulensi', this)">
+        <i class="fa-solid fa-file-signature"></i> Notulensi PDF
+      </button>
+    </nav>
+
+    <main class="main-content">
+      <!-- 2. HALAMAN DASHBOARD -->
+      <section id="tab-dashboard" class="tab-section active">
+        <div class="welcome-banner">
+          <div>
+            <span class="badge" style="background: rgba(255,255,255,0.2); color: #fff;" id="role-badge">ADMIN ACCESS</span>
+            <h2 style="font-size: 1.45rem; font-weight: 800; margin-top: 8px;">SELAMAT DATANG DI MUSAFA MOBILE</h2>
+            <p style="opacity: 0.9; font-size: 0.9rem; margin-top: 4px;">Pusat Kendali Agenda, Jadwal Akademik, dan Tugas Terintegrasi</p>
+          </div>
+          <div class="live-clock-box">
+            <div id="live-date" style="font-size: 0.85rem; font-weight: 600;">Memuat tanggal...</div>
+            <div id="live-time" class="time">00:00:00</div>
+          </div>
+        </div>
+
+        <!-- HITUNG MUNDUR AGENDA TERDEKAT & PROGRES TUGAS -->
+        <div class="grid-2">
+          <div class="card countdown-card">
+            <div class="card-header">
+              <h3><i class="fa-solid fa-hourglass-half" style="color: var(--accent);"></i> Hitung Mundur Agenda Terdekat</h3>
+              <span id="cd-priority-badge"></span>
+            </div>
+            <div id="countdown-info">
+              <p style="color: var(--text-secondary);">Memuat agenda terdekat...</p>
+            </div>
+            <div class="countdown-timer" id="countdown-boxes">
+              <div class="cd-unit"><span id="cd-days">00</span><small>Hari</small></div>
+              <div class="cd-unit"><span id="cd-hours">00</span><small>Jam</small></div>
+              <div class="cd-unit"><span id="cd-mins">00</span><small>Menit</small></div>
+              <div class="cd-unit"><span id="cd-secs">00</span><small>Detik</small></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3><i class="fa-solid fa-chart-line" style="color: var(--success);"></i> Progres Penyelesaian Tugas</h3>
+              <strong id="progress-percent" style="color: var(--accent);">0%</strong>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" id="progress-bar-fill" style="width: 0%;"></div>
+            </div>
+            <p id="progress-detail" style="font-size: 0.88rem; color: var(--text-secondary);">0 dari 0 tugas selesai dikerjakan.</p>
+          </div>
+        </div>
+
+        <!-- KALENDER & DETAIL TANGGAL -->
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header">
+              <h3><i class="fa-solid fa-calendar-days" style="color: var(--accent);"></i> Kalender Agenda & Tugas</h3>
+              <div style="display: flex; gap: 6px; align-items: center;">
+                <button class="btn btn-sm btn-outline" style="margin:0;" onclick="changeMonth(-1)"><i class="fa-solid fa-chevron-left"></i></button>
+                <span id="cal-month-label" style="font-weight: 700; min-width: 120px; text-align: center;"></span>
+                <button class="btn btn-sm btn-outline" style="margin:0;" onclick="changeMonth(1)"><i class="fa-solid fa-chevron-right"></i></button>
+              </div>
+            </div>
+            <div class="cal-grid" id="calendar-grid"></div>
+            <div style="margin-top: 10px; font-size: 0.78rem; color: var(--text-secondary); display: flex; gap: 14px;">
+              <span><i class="fa-solid fa-square" style="color: rgba(220,38,38,0.35);"></i> Blok Full Day Agenda</span>
+              <span><i class="fa-solid fa-circle" style="color: var(--warning);"></i> Ada Agenda/Tugas</span>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3><i class="fa-solid fa-calendar-check" style="color: var(--accent);"></i> Detail Tanggal: <span id="selected-date-label">Hari Ini</span></h3>
+            </div>
+            <div id="selected-date-events" style="max-height: 310px; overflow-y: auto;"></div>
+          </div>
+        </div>
+
+        <!-- JADWAL PELAJARAN / UJIAN HARI INI & BESOK -->
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header">
+              <h3><i class="fa-solid fa-chalkboard-user" style="color: var(--accent);"></i> Jadwal Hari Ini</h3>
+              <span id="today-mode-badge" class="badge badge-umum">KBM NORMAL</span>
+            </div>
+            <div id="schedule-today-list"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3><i class="fa-solid fa-forward-step" style="color: var(--accent);"></i> Jadwal Besok</h3>
+              <span id="tomorrow-mode-badge" class="badge badge-umum">KBM NORMAL</span>
+            </div>
+            <div id="schedule-tomorrow-list"></div>
+          </div>
+        </div>
+
+        <!-- DAFTAR AGENDA TERURUT PRIORITAS & DEADLINE + DAFTAR TUGAS SEKOLAH -->
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header">
+              <h3><i class="fa-solid fa-briefcase" style="color: var(--accent);"></i> Daftar Agenda (Urut Jatuh Tempo & Prioritas)</h3>
+            </div>
+            <div id="dashboard-agenda-list" style="max-height: 400px; overflow-y: auto;"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3><i class="fa-solid fa-book-open-reader" style="color: var(--warning);"></i> Tugas Sekolah Aktif</h3>
+            </div>
+            <div id="dashboard-tugas-list" style="max-height: 400px; overflow-y: auto;"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. HALAMAN INPUT JADWAL AGENDA -->
+      <section id="tab-agenda" class="tab-section">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header">
+              <h3><i class="fa-solid fa-calendar-plus"></i> Form Input / Edit Jadwal Agenda</h3>
+            </div>
+            <form id="form-agenda" onsubmit="submitAgenda(event)">
+              <input type="hidden" id="agenda-id">
+              <div class="form-group">
+                <label>Judul Agenda</label>
+                <input type="text" id="agenda-judul" class="form-control" required placeholder="Contoh: Rapat Koordinasi Rohis">
+              </div>
+              <div class="form-group">
+                <label>Lokasi Agenda</label>
+                <input type="text" id="agenda-lokasi" class="form-control" required placeholder="Contoh: Aula Kantor Desa / Ruang Rapat">
+              </div>
+              <div class="grid-2" style="margin-bottom: 0; gap: 10px;">
+                <div class="form-group">
+                  <label>Tanggal Jatuh Tempo</label>
+                  <input type="date" id="agenda-tanggal" class="form-control" required>
+                </div>
+                <div class="form-group">
+                  <label>Jam</label>
+                  <input type="time" id="agenda-jam" class="form-control" required>
+                </div>
+              </div>
+              <div class="grid-2" style="margin-bottom: 0; gap: 10px;">
+                <div class="form-group">
+                  <label>Opsi Full Day (Blok Kalender)</label>
+                  <select id="agenda-durasi" class="form-control">
+                    <option value="0">Tidak (Sesuai Jam)</option>
+                    <option value="1">Full Day - 1 Hari</option>
+                    <option value="2">Full Day - 2 Hari</option>
+                    <option value="3">Full Day - 3 Hari</option>
+                    <option value="7">Full Day - 1 Pekan (7 Hari)</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label>Prioritas</label>
+                  <select id="agenda-prioritas" class="form-control" required>
+                    <option value="DINAS">DINAS (Tertinggi)</option>
+                    <option value="KHUSUS">KHUSUS (Menengah)</option>
+                    <option value="UMUM">UMUM (Reguler)</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-group">
+                <label>Status Agenda</label>
+                <select id="agenda-status" class="form-control" onchange="toggleDisposisiField()">
+                  <option value="Agendakan">Agendakan</option>
+                  <option value="Disposisi">Disposisi</option>
+                </select>
+              </div>
+              <div class="form-group" id="disposisi-wrapper" style="display: none;">
+                <label>Disposisi Kepada...</label>
+                <input type="text" id="agenda-disposisi" class="form-control" placeholder="Nama pejabat / pihak yang dituju">
+              </div>
+              <div class="form-group">
+                <label>Tamu Khusus</label>
+                <input type="text" id="agenda-tamu" class="form-control" placeholder="Contoh: Kepala Desa, Pembina Rohis, dll.">
+              </div>
+              <div style="display: flex; gap: 10px;">
+                <button type="submit" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i> Simpan Agenda</button>
+                <button type="button" class="btn btn-outline" style="margin-top:0; width:auto;" onclick="resetForm('form-agenda', 'agenda-id')">Batal</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><h3>Kelola Data Agenda</h3></div>
+            <div id="manage-agenda-list" style="max-height: 600px; overflow-y: auto;"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. HALAMAN INPUT JADWAL PELAJARAN -->
+      <section id="tab-pelajaran" class="tab-section">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header"><h3><i class="fa-solid fa-book"></i> Form Jadwal Pelajaran</h3></div>
+            <form id="form-pelajaran" onsubmit="submitPelajaran(event)">
+              <input type="hidden" id="pelajaran-id">
+              <div class="form-group">
+                <label>Nama Mata Pelajaran</label>
+                <input type="text" id="pelajaran-nama" class="form-control" required placeholder="Contoh: Ekonomi / Matematika">
+              </div>
+              <div class="form-group">
+                <label>Nama Guru Mapel</label>
+                <input type="text" id="pelajaran-guru" class="form-control" required placeholder="Contoh: Isri Yuliati, S.E.">
+              </div>
+              <div class="form-group">
+                <label>Hari</label>
+                <select id="pelajaran-hari" class="form-control" required>
+                  <option value="Senin">Senin</option>
+                  <option value="Selasa">Selasa</option>
+                  <option value="Rabu">Rabu</option>
+                  <option value="Kamis">Kamis</option>
+                  <option value="Jumat">Jumat</option>
+                  <option value="Sabtu">Sabtu</option>
+                </select>
+              </div>
+              <div class="grid-2" style="margin-bottom: 0; gap: 10px;">
+                <div class="form-group">
+                  <label>Jam Mulai</label>
+                  <input type="time" id="pelajaran-mulai" class="form-control" required>
+                </div>
+                <div class="form-group">
+                  <label>Jam Selesai</label>
+                  <input type="time" id="pelajaran-selesai" class="form-control" required>
+                </div>
+              </div>
+              <button type="submit" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i> Simpan Jadwal</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><h3>Daftar Jadwal Pelajaran</h3></div>
+            <div id="manage-pelajaran-list" style="max-height: 550px; overflow-y: auto;"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. HALAMAN INPUT JADWAL UJIAN -->
+      <section id="tab-ujian" class="tab-section">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header"><h3><i class="fa-solid fa-file-pen"></i> Form Jadwal Ujian</h3></div>
+            <form id="form-ujian" onsubmit="submitUjian(event)">
+              <input type="hidden" id="ujian-id">
+              <div class="form-group">
+                <label>Hari Ujian</label>
+                <select id="ujian-hari" class="form-control" required>
+                  <option value="Senin">Senin</option>
+                  <option value="Selasa">Selasa</option>
+                  <option value="Rabu">Rabu</option>
+                  <option value="Kamis">Kamis</option>
+                  <option value="Jumat">Jumat</option>
+                  <option value="Sabtu">Sabtu</option>
+                </select>
+              </div>
+              <div class="grid-2" style="margin-bottom: 0; gap: 10px;">
+                <div class="form-group">
+                  <label>Jam Mulai</label>
+                  <input type="time" id="ujian-mulai" class="form-control" required>
+                </div>
+                <div class="form-group">
+                  <label>Jam Selesai</label>
+                  <input type="time" id="ujian-selesai" class="form-control" required>
+                </div>
+              </div>
+              <div class="form-group">
+                <label>Nama Mata Pelajaran Ujian</label>
+                <input type="text" id="ujian-mapel" class="form-control" required>
+              </div>
+              <div class="form-group">
+                <label>Status Mode Ujian di Dashboard</label>
+                <select id="ujian-aktif" class="form-control">
+                  <option value="AKTIF">AKTIF (Gantikan Jadwal Pelajaran)</option>
+                  <option value="NONAKTIF">NON AKTIF</option>
+                </select>
+              </div>
+              <button type="submit" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i> Simpan Jadwal Ujian</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><h3>Daftar Jadwal Ujian</h3></div>
+            <div id="manage-ujian-list" style="max-height: 550px; overflow-y: auto;"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. HALAMAN INPUT TUGAS -->
+      <section id="tab-tugas" class="tab-section">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header"><h3><i class="fa-solid fa-list-check"></i> Form Input Tugas Sekolah</h3></div>
+            <form id="form-tugas" onsubmit="submitTugas(event)">
+              <input type="hidden" id="tugas-id">
+              <div class="grid-2" style="margin-bottom: 0; gap: 10px;">
+                <div class="form-group">
+                  <label>Tanggal Deadline</label>
+                  <input type="date" id="tugas-tanggal" class="form-control" required>
+                </div>
+                <div class="form-group">
+                  <label>Jam Deadline</label>
+                  <input type="time" id="tugas-jam" class="form-control" required>
+                </div>
+              </div>
+              <div class="form-group">
+                <label>Mata Pelajaran</label>
+                <input type="text" id="tugas-mapel" class="form-control" required placeholder="Harus sesuai nama Mapel agar tanda muncul">
+              </div>
+              <div class="form-group">
+                <label>Guru Mapel</label>
+                <input type="text" id="tugas-guru" class="form-control" required>
+              </div>
+              <div class="form-group">
+                <label>Detail Tugas</label>
+                <textarea id="tugas-detail" class="form-control" rows="3" required></textarea>
+              </div>
+              <button type="submit" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i> Simpan Tugas</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><h3>Daftar Tugas Sekolah</h3></div>
+            <div id="manage-tugas-list" style="max-height: 550px; overflow-y: auto;"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 7. FITUR NOTULENSI & DOWNLOAD PDF -->
+      <section id="tab-notulensi" class="tab-section">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header"><h3><i class="fa-solid fa-file-signature"></i> Buat Notulensi Resmi</h3></div>
+            <div class="form-group">
+              <label>Judul Notulensi</label>
+              <input type="text" id="notulensi-judul" class="form-control" placeholder="Contoh: Notulensi Rapat Kerja Pengurus">
+            </div>
+            <div class="form-group">
+              <label>Tanggal Rapat / Kegiatan</label>
+              <input type="date" id="notulensi-tanggal" class="form-control">
+            </div>
+            <div class="form-group">
+              <label>Isi Notulensi</label>
+              <textarea id="notulensi-isi" class="form-control" rows="8" placeholder="Tuliskan poin-poin pembahasan dan keputusan rapat..."></textarea>
+            </div>
+            <button class="btn btn-primary" onclick="initiateNotulensiPDF()">
+              <i class="fa-solid fa-file-pdf"></i> Download PDF & Bubuhkan TTE
+            </button>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><h3>Arsip Notulensi Tersimpan</h3></div>
+            <div id="manage-notulensi-list" style="max-height: 550px; overflow-y: auto;"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- 8. MODAL TTE (QR CODE DINAMIS & VERIFIKASI TOKEN) -->
+  <div id="modal-tte" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="card-header">
+        <h3><i class="fa-solid fa-shield-halved" style="color: var(--accent);"></i> Verifikasi Tanda Tangan Elektronik (TTE)</h3>
+        <button class="btn btn-sm btn-outline" style="margin:0;" onclick="closeModal('modal-tte')">Tutup</button>
+      </div>
+
+      <!-- Panel Khusus Admin: QR Code & Token Berubah Setiap Menit -->
+      <div id="admin-tte-panel" style="display: none; text-align: center; padding: 14px; background: var(--input-bg); border-radius: 12px; margin-bottom: 16px; border: 1px solid var(--border-color);">
+        <p style="font-size: 0.82rem; font-weight: 700; color: var(--accent);">PANEL OTORITAS ADMIN (TOKEN BERGANTI TIAP MENIT)</p>
+        <div id="tte-qrcode" style="display: flex; justify-content: center; margin: 12px 0; background: #fff; padding: 10px; border-radius: 10px; width: fit-content; margin-inline: auto;"></div>
+        <div style="font-size: 1.15rem; font-weight: 800; letter-spacing: 1px;" id="admin-token-text">MEMUAT...</div>
+        <small style="color: var(--danger); font-weight: 600;">Reset otomatis dalam <span id="token-countdown">60</span> detik</small>
+      </div>
+
+      <!-- Form Verifikasi Token (Untuk Semua Pengguna / Pemeriksa Dokumen) -->
+      <div class="form-group">
+        <label>Masukkan Token TTE dari QR Code untuk Melihat Tanda Tangan:</label>
+        <input type="text" id="input-verify-token" class="form-control" placeholder="Contoh: TTE-XXXX">
+      </div>
+      <button class="btn btn-primary" onclick="verifyTTEAction()">
+        <i class="fa-solid fa-check-circle"></i> Verifikasi & Tampilkan Tanda Tangan
+      </button>
+
+      <div id="tte-result-box" style="display: none; margin-top: 16px; text-align: center; padding: 16px; border: 1.5px solid var(--success); border-radius: 12px; background: #ffffff; color: #0f172a;">
+        <span class="badge badge-selesai">DOKUMEN SAH & TERVERIFIKASI</span>
+        <img id="tte-signature-img" src="" alt="Tanda Tangan Sah" style="max-width: 240px; margin: 12px auto; display: block;">
+        <strong id="tte-signer-name">Muhammad Sufyan Fahriza</strong>
+        <p id="tte-signer-role" style="font-size: 0.85rem; color: #475569;"></p>
+        <small id="tte-timestamp" style="color: #059669; font-weight: 600;"></small>
+      </div>
+    </div>
+  </div>
+
+  <!-- 9. MODAL SETTING -->
+  <div id="modal-setting" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="card-header">
+        <h3><i class="fa-solid fa-gear"></i> Pengaturan Aplikasi</h3>
+        <button class="btn btn-sm btn-outline" style="margin:0;" onclick="closeModal('modal-setting')">Tutup</button>
+      </div>
+
+      <div class="form-group">
+        <label>Mode Tampilan</label>
+        <div style="display: flex; gap: 10px;">
+          <button class="btn btn-outline" style="margin:0;" onclick="setTheme('light')"><i class="fa-solid fa-sun"></i> Mode Terang</button>
+          <button class="btn btn-outline" style="margin:0;" onclick="setTheme('dark')"><i class="fa-solid fa-moon"></i> Mode Gelap</button>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Ukuran Font</label>
+        <div style="display: flex; gap: 8px;">
+          <button class="btn btn-outline btn-sm" style="margin:0; flex:1;" onclick="setFontSize('small')">Kecil</button>
+          <button class="btn btn-outline btn-sm" style="margin:0; flex:1;" onclick="setFontSize('medium')">Sedang</button>
+          <button class="btn btn-outline btn-sm" style="margin:0; flex:1;" onclick="setFontSize('large')">Besar</button>
+        </div>
+      </div>
+
+      <div class="list-item" style="margin-top: 16px;">
+        <h4 style="margin-bottom: 8px; color: var(--accent);"><i class="fa-solid fa-circle-info"></i> Tentang Aplikasi</h4>
+        <p style="font-size: 0.9rem; line-height: 1.6;">
+          <strong>Nama :</strong> Muhammad Sufyan Fahriza<br>
+          <strong>Jabatan :</strong> Eselon III (Pejabat Rohis)<br>
+          <strong>Nama Sahabat :</strong> Tommy Pramono
+        </p>
+      </div>
+
+      <button class="btn btn-danger" style="width: 100%; margin-top: 12px;" onclick="logoutApp()">
+        <i class="fa-solid fa-right-from-bracket"></i> Logout Keluar Aplikasi
+      </button>
+    </div>
+  </div>
+
+  <!-- AREA RENDER PDF TERSEMBUNYI SESUAI FORMAT RESMI -->
+  <div style="position: fixed; left: -9999px; top: 0;">
+    <div id="pdf-render-area" style="width: 794px;">
+      <div style="display: flex; align-items: center; border-bottom: 3px double #000; padding-bottom: 12px; margin-bottom: 24px;">
+        <img src="<?= logoUrl ?>" style="width: 70px; height: 70px; object-fit: contain; margin-right: 16px;">
+        <div>
+          <h2 style="margin: 0; font-size: 18px; letter-spacing: 0.5px;">MUSAFA MOBILE</h2>
+          <p style="margin: 2px 0 0; font-size: 13px;">Aplikasi dan Website Penjadwalan dan Managemen Tugas</p>
+        </div>
+      </div>
+
+      <table style="width: 100%; margin-bottom: 20px; font-size: 14px;">
+        <tr><td style="width: 110px;"><strong>Nomor</strong></td><td>: <span id="pdf-nomor"></span></td></tr>
+        <tr><td><strong>Perihal</strong></td><td>: Notulensi</td></tr>
+        <tr><td><strong>Judul</strong></td><td>: <span id="pdf-judul"></span></td></tr>
+        <tr><td><strong>Tanggal</strong></td><td>: <span id="pdf-tanggal"></span></td></tr>
+      </table>
+
+      <div style="margin-bottom: 36px; font-size: 14px;">
+        <strong>Isi :</strong>
+        <div id="pdf-isi" style="margin-top: 8px; white-space: pre-wrap; text-align: justify;"></div>
+      </div>
+
+      <div style="width: 280px; margin-left: auto; text-align: center; font-size: 14px;">
+        <p style="margin-bottom: 6px;">Disahkan oleh,</p>
+        <img id="pdf-tte-img" src="" style="width: 180px; height: auto; margin: 6px auto; display: block;">
+        <p style="font-weight: bold; text-decoration: underline; margin-top: 4px;">Muhammad Sufyan Fahriza</p>
+        <p style="font-size: 11px; color: #333; margin-top: 4px;">TOKEN : <span id="pdf-token"></span></p>
+      </div>
+    </div>
+  </div>
+
+  <?!= include('App.js'); ?>
+</body>
+</html>
